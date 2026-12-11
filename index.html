@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catatan Keuangan Rumah</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keuangan">
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14231c;--mute:#5b6b63;--line:#d9e2dd;--in:#0b7a4b;--out:#b4472f;--acc:#0f3d2e;--onacc:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1713;--card:#16231d;--ink:#e8f1ec;--mute:#9bb0a5;--line:#273a31;--in:#4cc790;--out:#ee8f78;--acc:#4cc790;--onacc:#0e1713}}
+:root[data-theme="dark"]{--bg:#0e1713;--card:#16231d;--ink:#e8f1ec;--mute:#9bb0a5;--line:#273a31;--in:#4cc790;--out:#ee8f78;--acc:#4cc790;--onacc:#0e1713}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:1.15rem;font-weight:800;margin:4px 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600;font-size:.95rem;font-family:inherit}
+.tabs button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.saldo{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mute{color:var(--mute);font-size:.88rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.in{color:var(--in);font-weight:600}.out{color:var(--out);font-weight:600}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:1rem;font-family:inherit}
+.seg button.on.m{background:var(--in);color:var(--onacc);border-color:var(--in)}
+.seg button.on.k{background:var(--out);color:#fff;border-color:var(--out)}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:1rem;font-family:inherit}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item b{font-weight:600}
+.item button{background:none;border:0;color:var(--mute);font-size:.8rem;padding:0;text-decoration:underline;font-family:inherit}
+.amt{white-space:nowrap;text-align:right}
+.empty{padding:18px 4px;color:var(--mute);text-align:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:800;border-bottom:0}
+h2{font-size:1rem;margin:16px 0 6px}
+.only-print{display:none}
+@media print{
+ :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#999;--in:#000;--out:#000}
+ .no-print,.tabs{display:none!important}.only-print{display:block}
+ main{padding:0;max-width:none}.card{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="no-print"><h1>Catatan keuangan rumah</h1>
+<div class="mute" id="sync" role="status" style="margin:-6px 0 10px"></div>
+<div class="tabs" role="tablist">
+<button id="t1" class="on" onclick="go(1)">Catat</button>
+<button id="t2" onclick="go(2)">Laporan</button>
+<button id="t3" onclick="go(3)">Pengaturan</button></div></div>
+
+<section id="v1">
+<div class="card">
+ <div class="mute">Saldo <span id="bln1"></span></div>
+ <div class="saldo" id="saldo">Rp0</div>
+ <div class="row2"><div><div class="mute">Pemasukan</div><div class="in" id="sIn">Rp0</div></div>
+ <div><div class="mute">Pengeluaran</div><div class="out" id="sOut">Rp0</div></div></div>
+</div>
+<div class="card">
+ <div class="seg"><button id="bm" class="on m" onclick="jenis('m')">Pemasukan</button><button id="bk" class="k" onclick="jenis('k')">Pengeluaran</button></div>
+ <label for="nom">Jumlah (Rp)</label><input id="nom" type="number" inputmode="numeric" min="0" placeholder="50000">
+ <label for="kat">Kategori</label><select id="kat"></select>
+ <label for="tgl">Tanggal</label><input id="tgl" type="date">
+ <label for="cat">Catatan (opsional)</label><input id="cat" type="text" maxlength="80" placeholder="Belanja pasar">
+ <button class="btn" onclick="simpan()">Simpan transaksi</button>
+ <div class="mute" id="msg" role="status" style="margin-top:8px"></div>
+</div>
+<div class="card"><h2 style="margin-top:0">Riwayat bulan ini</h2><div id="list"></div>
+ <button class="btn alt" onclick="sinkron()">Sinkronkan ulang</button></div>
+</section>
+
+<section id="v2" hidden>
+<div class="card no-print">
+ <label for="pilih" style="margin-top:0">Bulan laporan</label><input id="pilih" type="month" onchange="render()">
+ <button class="btn" onclick="cetak()">Cetak laporan</button>
+ <div class="mute" id="msg2" style="margin-top:8px">Jika dialog cetak tidak muncul, buka halaman ini di Chrome, lalu pilih menu ⋮ → Bagikan → Cetak.</div>
+</div>
+<div class="card" id="lap"></div>
+</section>
+
+<section id="v3" hidden>
+<div class="card no-print">
+ <h2 style="margin-top:0">Hubungkan ke Google Sheets</h2>
+ <div class="mute">Tempel URL web app dan token dari Apps Script. Keduanya hanya disimpan di perangkat ini.</div>
+ <label for="cfgUrl">URL web app</label><input id="cfgUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+ <label for="cfgTok">Token</label><input id="cfgTok" type="password" autocomplete="off">
+ <button class="btn" onclick="simpanCfg()">Simpan dan sinkronkan</button>
+ <button class="btn alt" onclick="putus()">Putuskan (mode lokal)</button>
+ <div class="mute" id="msg3" role="status" style="margin-top:8px"></div>
+</div>
+</section>
+</main>
+
+<script>
+/* Pengaturan Google Sheets diisi lewat tab "Pengaturan" dan disimpan di perangkat. */
+var CFG="keuangan-rumah:sheets",API_URL="",API_TOKEN="";
+/* Bawaan yang tertanam di file ini. Pengaturan di tab "Pengaturan" (jika diisi) menggantikannya. */
+var DEF_URL="",DEF_TOK="";
+function muatCfg(){API_URL=DEF_URL;API_TOKEN=DEF_TOK;
+ try{var c=JSON.parse(localStorage.getItem(CFG)||"{}");
+  if(c.off){API_URL="";API_TOKEN=""}else if(c.u){API_URL=c.u;API_TOKEN=c.t||""}}catch(e){}}
+
+var KEY="keuangan-rumah:v1",MIG="keuangan-rumah:migrasi-sheets",KAT={m:["Gaji","Usaha","Hadiah","Lainnya"],k:["Makan & minum","Listrik & air","Transportasi","Pendidikan","Kesehatan","Cicilan","Belanja rumah","Lainnya"]};
+var tx=[],J="m",sibuk=false;
+function muat(){try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){tx=[]}}
+function tulis(){try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){msg("Penyimpanan peramban tidak tersedia; data hanya tersimpan selama halaman terbuka.")}}
+function $(i){return document.getElementById(i)}
+function rp(n){return (n<0?"-":"")+"Rp"+Math.abs(n).toLocaleString("id-ID")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hariIni(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function namaBln(ym){var p=ym.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})}
+function tglId(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function msg(t){$("msg").textContent=t}
+function st(t){$("sync").textContent=t}
+
+/* ---- Sinkronisasi ke Google Sheets ---- */
+function api(body){
+ body.token=API_TOKEN;
+ return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+  .then(function(r){return r.json()})
+  .then(function(j){if(!j.ok)throw new Error(j.error||"Gagal");return j})
+}
+function sinkron(diam){diam=(diam===true);
+ if(!API_URL){st("Mode lokal: buka tab Pengaturan untuk menghubungkan Google Sheets.");return}
+ if(sibuk)return;
+ sibuk=true;if(!diam)st("Menyinkronkan dengan Google Sheets…");
+ var migrasi=false;try{migrasi=!!localStorage.getItem(MIG)}catch(e){}
+ if(!migrasi)tx.forEach(function(x){x.p=1}); /* data lama di perangkat ikut diunggah sekali */
+ var rantai=Promise.resolve();
+ tx.filter(function(x){return x.p}).forEach(function(x){
+  rantai=rantai.then(function(){return api({action:"add",row:{id:x.id,j:x.j,n:x.n,k:x.k,t:x.t,c:x.c}})}).then(function(){x.p=0})
+ });
+ rantai.then(function(){return api({action:"list"})}).then(function(j){
+  tx=j.rows.map(function(r){return{id:+r.id,j:r.j,n:+r.n,k:r.k,t:r.t,c:r.c||"",p:0}});
+  try{localStorage.setItem(MIG,"1")}catch(e){}
+  tulis();render();st("Tersinkron dengan Google Sheets, pukul "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+".");
+ }).catch(function(e){
+  tulis();render();st("Belum tersinkron ("+e.message+"). Data aman di perangkat dan akan dikirim ulang.");
+ }).then(function(){sibuk=false});
+}
+
+function go(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("v3").hidden=n!==3;
+ $("t1").className=n===1?"on":"";$("t2").className=n===2?"on":"";$("t3").className=n===3?"on":"";
+ if(n===3){$("cfgUrl").value=API_URL;$("cfgTok").value=API_TOKEN;$("msg3").textContent=API_URL?"Terhubung ke Google Sheets.":"Belum terhubung. Aplikasi memakai penyimpanan lokal."}
+ render()}
+function simpanCfg(){var u=$("cfgUrl").value.trim(),t=$("cfgTok").value.trim(),m=$("msg3");
+ if(!/^https:\/\/script\.google\.com\/\S+$/.test(u)){m.textContent="URL harus alamat web app dari script.google.com (berakhiran /exec).";return}
+ if(!t){m.textContent="Isi token.";return}
+ try{localStorage.setItem(CFG,JSON.stringify({u:u,t:t}))}catch(e){m.textContent="Pengaturan tidak bisa disimpan di peramban ini.";return}
+ if(u!==API_URL){try{localStorage.removeItem(MIG)}catch(e){}}
+ API_URL=u;API_TOKEN=t;go(1);sinkron()}
+function putus(){if(!confirm("Putuskan dari Google Sheets? Data di Sheets tetap ada, aplikasi kembali ke mode lokal."))return;
+ API_URL="";API_TOKEN="";try{localStorage.setItem(CFG,JSON.stringify({off:1}))}catch(e){}
+ $("cfgUrl").value="";$("cfgTok").value="";$("msg3").textContent="Terputus. Aplikasi memakai penyimpanan lokal.";st("Mode lokal: buka tab Pengaturan untuk menghubungkan Google Sheets.")}
+function jenis(j){J=j;$("bm").className=j==="m"?"on m":"";$("bk").className=j==="k"?"on k":"";
+ $("kat").innerHTML=KAT[j].map(function(k){return"<option>"+esc(k)+"</option>"}).join("")}
+function simpan(){var n=Math.round(+$("nom").value);
+ if(!n||n<=0){msg("Isi jumlah lebih dari 0.");return}
+ if(!$("tgl").value){msg("Pilih tanggal.");return}
+ tx.push({id:Date.now(),j:J,n:n,k:$("kat").value,t:$("tgl").value,c:$("cat").value.trim(),p:API_URL?1:0});
+ tulis();$("nom").value="";$("cat").value="";msg("Transaksi disimpan.");render();sinkron()}
+function hapus(id){if(!confirm("Hapus transaksi ini?"))return;
+ var x=tx.filter(function(t){return t.id===id})[0];
+ function lokal(){tx=tx.filter(function(t){return t.id!==id});tulis();render()}
+ if(!API_URL||(x&&x.p)){lokal();return}
+ api({action:"delete",id:id}).then(lokal).catch(function(e){st("Gagal menghapus di Google Sheets ("+e.message+"). Coba lagi saat online.")})}
+function hitung(ym){var l=tx.filter(function(x){return x.t.slice(0,7)===ym}).sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:a.id-b.id});
+ var m=0,k=0;l.forEach(function(x){x.j==="m"?m+=x.n:k+=x.n});return{l:l,m:m,k:k}}
+function render(){
+ var ym=hariIni().slice(0,7),h=hitung(ym);
+ $("bln1").textContent=namaBln(ym);$("saldo").textContent=rp(h.m-h.k);$("sIn").textContent=rp(h.m);$("sOut").textContent=rp(h.k);
+ $("list").innerHTML=h.l.length?h.l.slice().reverse().map(function(x){
+  return'<div class="item"><div><b>'+esc(x.k)+'</b><div class="mute">'+tglId(x.t)+(x.c?" · "+esc(x.c):"")+(x.p?" · belum tersinkron":"")+'</div><button onclick="hapus('+x.id+')">Hapus</button></div><div class="amt '+(x.j==="m"?"in":"out")+'">'+(x.j==="m"?"+":"−")+rp(x.n)+'</div></div>'}).join(""):'<div class="empty">Belum ada transaksi bulan ini. Isi formulir di atas untuk mulai mencatat.</div>';
+ if(!$("v2").hidden)laporan()}
+function laporan(){
+ var ym=$("pilih").value||ym0,h=hitung(ym),per={};
+ h.l.forEach(function(x){var key=x.j+"|"+x.k;per[key]=(per[key]||0)+x.n});
+ var kat=Object.keys(per).sort().map(function(key){var p=key.split("|");return"<tr><td>"+esc(p[1])+"</td><td>"+(p[0]==="m"?"Pemasukan":"Pengeluaran")+'</td><td class="n">'+rp(per[key])+"</td></tr>"}).join("");
+ var rows=h.l.map(function(x){return"<tr><td>"+tglId(x.t)+"</td><td>"+esc(x.k)+(x.c?"<div class=mute>"+esc(x.c)+"</div>":"")+'</td><td class="n">'+(x.j==="m"?rp(x.n):"")+'</td><td class="n">'+(x.j==="k"?rp(x.n):"")+"</td></tr>"}).join("");
+ $("lap").innerHTML='<h1 style="font-size:1.3rem">Laporan keuangan rumah tangga</h1><div class="mute">Periode: '+namaBln(ym)+'</div>'+
+ (h.l.length?'<h2>Ringkasan</h2><table><tr><td>Total pemasukan</td><td class="n">'+rp(h.m)+'</td></tr><tr><td>Total pengeluaran</td><td class="n">'+rp(h.k)+'</td></tr><tr><td><b>Saldo</b></td><td class="n"><b>'+rp(h.m-h.k)+'</b></td></tr></table>'+
+ '<h2>Per kategori</h2><table><thead><tr><th>Kategori</th><th>Jenis</th><th class="n">Jumlah</th></tr></thead><tbody>'+kat+'</tbody></table>'+
+ '<h2>Rincian transaksi</h2><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="n">Masuk</th><th class="n">Keluar</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">'+rp(h.m)+'</td><td class="n">'+rp(h.k)+'</td></tr></tfoot></table></div>'
+ :'<div class="empty">Tidak ada transaksi pada bulan ini.</div>')}
+var ym0=hariIni().slice(0,7);
+
+function cetak(){laporan();try{window.print()}catch(e){$("msg2").textContent="Cetak tidak tersedia di sini. Buka halaman ini di Chrome, lalu gunakan menu ⋮ → Bagikan → Cetak."}}
+muatCfg();muat();$("tgl").value=hariIni();$("pilih").value=ym0;jenis("m");render();sinkron();
+window.addEventListener("online",function(){sinkron(true)});
+/* sinkron otomatis: tiap 1 menit saat halaman terlihat, dan saat kembali dibuka */
+setInterval(function(){if(!document.hidden)sinkron(true)},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sinkron(true)});
+window.addEventListener("focus",function(){sinkron(true)});
+</script>
+</body>
+</html>
